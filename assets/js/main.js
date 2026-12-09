@@ -15,6 +15,8 @@
   let currentFilter = "all";
   let activeCity = "Cupertino";
   let confettiAnimId = null;
+  let candlesBlown = false;
+  let celebrationPieces = [];
 
   /* ------------------------------------------------------------------------
      Helpers
@@ -288,12 +290,14 @@
     const copy = BIRTHDAY[currentLang] || BIRTHDAY.en;
     const kickerEl = document.getElementById("bday-kicker");
     const headingEl = document.getElementById("bday-heading");
+    const cakeHintEl = document.getElementById("bday-cake-hint");
     const galleryEl = document.getElementById("bday-gallery");
     const letterEl = document.getElementById("bday-letter");
     const ctaEl = document.getElementById("bday-cta");
 
     if (kickerEl) kickerEl.textContent = copy.kicker;
     if (headingEl) headingEl.innerHTML = copy.headingHtml;
+    if (cakeHintEl) cakeHintEl.textContent = candlesBlown ? copy.relightCta : copy.blowCta;
     if (ctaEl) ctaEl.textContent = copy.enterCta;
 
     if (galleryEl && Array.isArray(BIRTHDAY.photos)) {
@@ -322,11 +326,14 @@
   function openBirthdayModal() {
     const modal = document.getElementById("birthday-modal");
     if (!modal) return;
+    candlesBlown = false;
+    const cakeBtn = document.getElementById("birthday-cake-btn");
+    if (cakeBtn) cakeBtn.classList.remove("is-blown");
     renderBirthdayKeepsake();
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
-    startChampagnePetals();
+    startCelebrationRibbons(true);
   }
 
   function closeBirthdayModal() {
@@ -335,11 +342,90 @@
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
-    stopChampagnePetals();
+    stopCelebrationRibbons();
   }
 
-  /* Soft Golden Champagne Petals / Sparkles Canvas */
-  function startChampagnePetals() {
+  function toggleBirthdayCandles() {
+    const cakeBtn = document.getElementById("birthday-cake-btn");
+    if (!cakeBtn) return;
+    candlesBlown = !candlesBlown;
+    cakeBtn.classList.toggle("is-blown", candlesBlown);
+    renderBirthdayKeepsake();
+    if (candlesBlown) {
+      spawnRibbonBurst(window.innerWidth * 0.5, window.innerHeight * 0.34, 48);
+    }
+  }
+
+  /* Festive Twirling Ribbons (彩带), Streamers & Champagne Confetti Canvas */
+  const RIBBON_PALETTE = [
+    "#D9B472", // champagne gold
+    "#F2C6B8", // blush rose
+    "#E58F7C", // warm coral
+    "#F6EFE3", // pearl ivory
+    "#C89D54", // antique bronze gold
+    "#E9B7C4", // soft peony pink
+    "#B8D4CE", // soft eucalyptus mist
+    "#F5DC9C", // warm candlelit gold
+  ];
+
+  function createRibbonPiece(fromBurst, originX, originY) {
+    const isRibbon = Math.random() < 0.62;
+    const isCurly = isRibbon && Math.random() < 0.45;
+    if (fromBurst) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2.6 + Math.random() * 6.8;
+      return {
+        x: originX + (Math.random() - 0.5) * 30,
+        y: originY + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.4,
+        gravity: 0.085 + Math.random() * 0.04,
+        drag: 0.985,
+        w: isRibbon ? 14 + Math.random() * 14 : 6 + Math.random() * 5,
+        h: isRibbon ? 4 + Math.random() * 3.5 : 4 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.14,
+        tilt: Math.random() * Math.PI * 2,
+        vtilt: 0.08 + Math.random() * 0.12,
+        wave: Math.random() * Math.PI * 2,
+        isRibbon,
+        isCurly,
+        loop: false,
+        alpha: 0.95,
+        color: RIBBON_PALETTE[Math.floor(Math.random() * RIBBON_PALETTE.length)],
+      };
+    }
+
+    return {
+      x: Math.random() * window.innerWidth,
+      y: -20 - Math.random() * window.innerHeight * 0.75,
+      vx: (Math.random() - 0.5) * 0.9,
+      vy: 1.05 + Math.random() * 1.45,
+      gravity: 0,
+      drag: 1,
+      w: isRibbon ? 16 + Math.random() * 16 : 6 + Math.random() * 5,
+      h: isRibbon ? 4 + Math.random() * 3.5 : 4 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.055,
+      tilt: Math.random() * Math.PI * 2,
+      vtilt: 0.06 + Math.random() * 0.08,
+      wave: Math.random() * Math.PI * 2,
+      isRibbon,
+      isCurly,
+      loop: true,
+      alpha: 0.88,
+      color: RIBBON_PALETTE[Math.floor(Math.random() * RIBBON_PALETTE.length)],
+    };
+  }
+
+  function spawnRibbonBurst(x, y, count) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < count; i++) {
+      celebrationPieces.push(createRibbonPiece(true, x, y));
+    }
+  }
+
+  function startCelebrationRibbons(withOpeningBurst) {
     const canvas = document.getElementById("birthday-canvas");
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -354,62 +440,99 @@
     }
     resize();
 
-    const palette = [
-      "rgba(206, 180, 137, 0.72)",
-      "rgba(232, 214, 180, 0.68)",
-      "rgba(247, 244, 238, 0.58)",
-      "rgba(184, 146, 94, 0.62)",
-      "rgba(222, 188, 165, 0.55)",
-    ];
+    stopCelebrationRibbons();
 
-    const count = Math.min(54, Math.max(28, Math.floor(window.innerWidth / 26)));
-    const petals = Array.from({ length: count }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight - window.innerHeight * 0.25,
-      w: 5 + Math.random() * 7,
-      h: 3 + Math.random() * 4,
-      vy: 0.45 + Math.random() * 0.85,
-      vx: (Math.random() - 0.5) * 0.5,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.025,
-      phase: Math.random() * Math.PI * 2,
-      color: palette[Math.floor(Math.random() * palette.length)],
-    }));
+    const ambientCount = Math.min(72, Math.max(40, Math.floor(window.innerWidth / 20)));
+    celebrationPieces = Array.from({ length: ambientCount }, () =>
+      createRibbonPiece(false, 0, 0)
+    );
 
-    function frame() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      for (const p of petals) {
-        p.y += p.vy;
-        p.phase += 0.018;
-        p.x += p.vx + Math.sin(p.phase) * 0.35;
-        p.rot += p.vrot;
+    if (withOpeningBurst) {
+      // Celebratory ribbon pop from both left and right sides
+      spawnRibbonBurst(window.innerWidth * 0.14, window.innerHeight * 0.25, 28);
+      spawnRibbonBurst(window.innerWidth * 0.86, window.innerHeight * 0.25, 28);
+    }
 
-        if (p.y > window.innerHeight + 20) {
-          p.y = -15;
-          p.x = Math.random() * window.innerWidth;
-        }
+    function drawPiece(p) {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      const flipScale = 0.28 + 0.72 * Math.abs(Math.cos(p.tilt));
+      ctx.scale(1, flipScale);
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
+      if (p.isCurly) {
+        // Serpentine curling streamer ribbon
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(2.6, p.h * 0.7);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-p.w * 0.6, 0);
+        ctx.bezierCurveTo(
+          -p.w * 0.2,
+          -p.h * 2.1,
+          p.w * 0.2,
+          p.h * 2.1,
+          p.w * 0.6,
+          0
+        );
+        ctx.stroke();
+      } else if (p.isRibbon) {
+        // Tapered fluttering ribbon strip
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+      } else {
+        // Soft metallic confetti dot
         ctx.fillStyle = p.color;
         ctx.beginPath();
         ctx.ellipse(0, 0, p.w * 0.5, p.h * 0.5, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function frame() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (let i = celebrationPieces.length - 1; i >= 0; i--) {
+        const p = celebrationPieces[i];
+        p.wave += 0.032;
+        p.tilt += p.vtilt;
+        p.rot += p.vrot;
+
+        if (p.loop) {
+          p.x += p.vx + Math.sin(p.wave) * 0.75;
+          p.y += p.vy;
+          if (p.y > window.innerHeight + 35) {
+            p.y = -25;
+            p.x = Math.random() * window.innerWidth;
+          }
+        } else {
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx + Math.sin(p.wave) * 0.45;
+          p.y += p.vy;
+          if (p.y > window.innerHeight * 0.72) {
+            p.alpha -= 0.015;
+          }
+          if (p.alpha <= 0 || p.y > window.innerHeight + 50) {
+            celebrationPieces.splice(i, 1);
+            continue;
+          }
+        }
+        drawPiece(p);
       }
       confettiAnimId = requestAnimationFrame(frame);
     }
 
-    stopChampagnePetals();
     confettiAnimId = requestAnimationFrame(frame);
   }
 
-  function stopChampagnePetals() {
+  function stopCelebrationRibbons() {
     if (confettiAnimId !== null) {
       cancelAnimationFrame(confettiAnimId);
       confettiAnimId = null;
     }
+    celebrationPieces = [];
     const canvas = document.getElementById("birthday-canvas");
     if (canvas) {
       const ctx = canvas.getContext("2d");
@@ -565,6 +688,12 @@
     const keepsakeStar = document.getElementById("keepsake-star");
     if (keepsakeStar) {
       keepsakeStar.addEventListener("click", openBirthdayModal);
+    }
+
+    // Interactive Birthday Cake candles blow-out / relight
+    const cakeBtn = document.getElementById("birthday-cake-btn");
+    if (cakeBtn) {
+      cakeBtn.addEventListener("click", toggleBirthdayCandles);
     }
 
     // Escape closes active modal

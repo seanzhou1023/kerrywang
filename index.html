@@ -724,7 +724,134 @@
 
           <div class="birthday-card__kicker" id="bday-kicker"></div>
           <h2 class="birthday-card__heading" id="bday-heading"></h2>
-          <div class="birthday-card__rule" aria-hidden="true"></div>
+
+          <!-- Interactive Animated Birthday Cake & Flickering Candles -->
+          <div class="cake-stage">
+            <button
+              type="button"
+              class="cake-button"
+              id="birthday-cake-btn"
+              aria-label="Blow out birthday candles"
+            >
+              <svg
+                class="birthday-cake-svg"
+                viewBox="0 0 220 146"
+                width="178"
+                height="118"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <defs>
+                  <radialGradient id="candleGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFE79B" stop-opacity="0.85" />
+                    <stop offset="55%" stop-color="#F2B857" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#F2B857" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="flameOuter" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF5C3" />
+                    <stop offset="55%" stop-color="#FFB94E" />
+                    <stop offset="100%" stop-color="#E76F51" />
+                  </linearGradient>
+                  <linearGradient id="goldPlate" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#B08D57" />
+                    <stop offset="50%" stop-color="#E4CCA0" />
+                    <stop offset="100%" stop-color="#9A7A48" />
+                  </linearGradient>
+                  <linearGradient id="cakeTier1" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFDF9" />
+                    <stop offset="100%" stop-color="#F2E7D5" />
+                  </linearGradient>
+                  <linearGradient id="cakeTier2" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FCF7EE" />
+                    <stop offset="100%" stop-color="#EADBC3" />
+                  </linearGradient>
+                  <linearGradient id="frostingRose" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#F3C7BD" />
+                    <stop offset="100%" stop-color="#DF9E92" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Soft Shadow under Pedestal -->
+                <ellipse cx="110" cy="136" rx="74" ry="6" fill="#1C1A17" fill-opacity="0.09" />
+
+                <!-- Champagne Gold Cake Stand -->
+                <path d="M98 126 L122 126 L128 134 L92 134 Z" fill="url(#goldPlate)" />
+                <rect x="34" y="121" width="152" height="6" rx="3" fill="url(#goldPlate)" />
+
+                <!-- Bottom Cake Tier -->
+                <rect x="46" y="86" width="128" height="35" rx="6" fill="url(#cakeTier2)" stroke="#D4BC96" stroke-width="1" />
+                <!-- Frosting Drips on Bottom Tier -->
+                <path
+                  d="M46 92 C46 88 50 86 55 86 L165 86 C170 86 174 88 174 92 L174 97 C168 101 163 94 156 98 C150 102 145 94 138 99 C131 103 125 94 118 99 C110 104 104 94 97 99 C90 103 84 94 76 99 C69 103 62 94 55 98 C50 100 46 99 46 95 Z"
+                  fill="url(#frostingRose)"
+                />
+                <!-- Champagne Gold Pearls -->
+                <g fill="#C6A368">
+                  <circle cx="58" cy="116" r="2.2" />
+                  <circle cx="71" cy="116" r="2.2" />
+                  <circle cx="84" cy="116" r="2.2" />
+                  <circle cx="97" cy="116" r="2.2" />
+                  <circle cx="110" cy="116" r="2.2" />
+                  <circle cx="123" cy="116" r="2.2" />
+                  <circle cx="136" cy="116" r="2.2" />
+                  <circle cx="149" cy="116" r="2.2" />
+                  <circle cx="162" cy="116" r="2.2" />
+                </g>
+
+                <!-- Top Cake Tier -->
+                <rect x="66" y="58" width="88" height="28" rx="5" fill="url(#cakeTier1)" stroke="#D8C3A0" stroke-width="1" />
+                <path
+                  d="M66 63 C66 60 69 58 73 58 L147 58 C151 58 154 60 154 63 L154 67 C148 71 143 65 137 69 C130 73 124 65 117 69 C110 73 103 65 96 69 C89 73 83 65 76 69 C71 71 66 70 66 66 Z"
+                  fill="#E8C794"
+                  fill-opacity="0.72"
+                />
+                <!-- Decorative Berries -->
+                <circle cx="77" cy="57" r="3.4" fill="#D57A74" />
+                <circle cx="143" cy="57" r="3.4" fill="#D57A74" />
+
+                <!-- Candle 1 (Left) -->
+                <g class="candle" transform="translate(86, 30)">
+                  <rect x="-3.5" y="4" width="7" height="24" rx="2" fill="#F6E2C4" stroke="#C8A56A" stroke-width="0.8" />
+                  <path d="M-3.5 11 L3.5 8 M-3.5 19 L3.5 16" stroke="#D99B8C" stroke-width="1.4" />
+                  <line x1="0" y1="4" x2="0" y2="0" stroke="#4A423A" stroke-width="1.2" stroke-linecap="round" />
+                  <g class="candle-flame candle-flame--1">
+                    <circle cx="0" cy="-8" r="14" fill="url(#candleGlow)" />
+                    <path d="M0 -18 C5 -11 5.5 -4 0 -1 C-5.5 -4 -5 -11 0 -18 Z" fill="url(#flameOuter)" />
+                    <path d="M0 -12 C2.2 -8 2.2 -4.5 0 -2.5 C-2.2 -4.5 -2.2 -8 0 -12 Z" fill="#FFFDF5" />
+                  </g>
+                  <path class="candle-smoke candle-smoke--1" d="M0 -2 C-3 -8 4 -14 -1 -22" stroke="#B7AEA2" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Candle 2 (Center, Tallest) -->
+                <g class="candle" transform="translate(110, 24)">
+                  <rect x="-4" y="4" width="8" height="30" rx="2" fill="#FBECE8" stroke="#D99B8C" stroke-width="0.8" />
+                  <path d="M-4 12 L4 9 M-4 20 L4 17 M-4 28 L4 25" stroke="#C8A56A" stroke-width="1.4" />
+                  <line x1="0" y1="4" x2="0" y2="0" stroke="#4A423A" stroke-width="1.2" stroke-linecap="round" />
+                  <g class="candle-flame candle-flame--2">
+                    <circle cx="0" cy="-9" r="16" fill="url(#candleGlow)" />
+                    <path d="M0 -20 C5.6 -12 6 -4.5 0 -1 C-6 -4.5 -5.6 -12 0 -20 Z" fill="url(#flameOuter)" />
+                    <path d="M0 -13 C2.4 -8.5 2.4 -4.8 0 -2.5 C-2.4 -4.8 -2.4 -8.5 0 -13 Z" fill="#FFFDF5" />
+                  </g>
+                  <path class="candle-smoke candle-smoke--2" d="M0 -2 C4 -9 -4 -16 1 -25" stroke="#B7AEA2" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Candle 3 (Right) -->
+                <g class="candle" transform="translate(134, 30)">
+                  <rect x="-3.5" y="4" width="7" height="24" rx="2" fill="#F6E2C4" stroke="#C8A56A" stroke-width="0.8" />
+                  <path d="M-3.5 11 L3.5 8 M-3.5 19 L3.5 16" stroke="#D99B8C" stroke-width="1.4" />
+                  <line x1="0" y1="4" x2="0" y2="0" stroke="#4A423A" stroke-width="1.2" stroke-linecap="round" />
+                  <g class="candle-flame candle-flame--3">
+                    <circle cx="0" cy="-8" r="14" fill="url(#candleGlow)" />
+                    <path d="M0 -18 C5 -11 5.5 -4 0 -1 C-5.5 -4 -5 -11 0 -18 Z" fill="url(#flameOuter)" />
+                    <path d="M0 -12 C2.2 -8 2.2 -4.5 0 -2.5 C-2.2 -4.5 -2.2 -8 0 -12 Z" fill="#FFFDF5" />
+                  </g>
+                  <path class="candle-smoke candle-smoke--3" d="M0 -2 C-2 -9 4 -15 0 -22" stroke="#B7AEA2" stroke-width="1.5" stroke-linecap="round" fill="none" />
+                </g>
+              </svg>
+              <span class="cake-hint" id="bday-cake-hint"></span>
+            </button>
+          </div>
 
           <div class="keepsake-gallery" id="bday-gallery"></div>
           <div class="birthday-letter" id="bday-letter"></div>
